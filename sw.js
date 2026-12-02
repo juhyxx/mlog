@@ -26,6 +26,7 @@ const FILES = [
   'src/links.js',
   'src/home.js',
   'src/chart.js',
+  'src/types.js',
   'src/editor.js',
   'src/settings.js',
   'src/i18n.js',

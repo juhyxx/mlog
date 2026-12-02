@@ -1,4 +1,4 @@
-// App shell: language, rendering the one page, the timer clock, backups, links shared to the app, the
+// App shell: language, rendering the one page (now, log, chart, types), the timer clock, backups, links shared to the app, the
 // service worker and the install prompt.
 import './lang/en.js';
 import './lang/cs.js';
@@ -6,6 +6,7 @@ import { state, subscribe, onPut, migrate, running } from './store.js';
 import { use, apply, t } from './i18n.js';
 import { mountHome, renderNow, renderLog, tick } from './home.js';
 import { mountChart, renderChart } from './chart.js';
+import { renderTypes } from './types.js';
 import { mountEditor, openNew } from './editor.js';
 import { mountSettings } from './settings.js';
 import { mountPlayer, cleanUrl } from './links.js';
@@ -28,6 +29,7 @@ function render() {
   renderNow($('#now'));
   renderLog($('#log'));
   renderChart($('#stats'));
+  renderTypes($('#types'));
   tick();
   if (kept) main.querySelector(kept)?.focus();
 }

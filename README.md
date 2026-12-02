@@ -3,7 +3,7 @@
 # Mlog
 
 A musician's practice log, as a PWA that works offline. One page: what you're practising now, the
-log of the last two weeks, and a chart of how long you've practised. Practices repeat, so the log
+log of the last two weeks, a chart of how long you've practised, and the time by type of practice. Practices repeat, so the log
 is also the way to start one: tap it and it runs again.
 
 The look is [scalear](../scalear)'s: a dark hardware panel, the Silkscreen pixel font, recessed
@@ -26,6 +26,8 @@ screens and LEDs, here in the project's orange. The logo is a pixel fire salaman
 - **Chart**: practice time by day (last 30 days), month (last 12) or year (all years, at least five),
   each column split by instrument. With two instruments or more a legend gives each one's time in
   the range. Hover or tap a column for its values; otherwise the readout shows the whole range.
+- **By type**: practice time for each type of practice, as horizontal bars (the longest first,
+  each split by instrument) over the chart's range: 30 days, 12 months or every year.
 - **Instruments**: 22 to pick from, each with a pixel icon (drawn in `src/instIcons.js`). The first
   New practice asks what you play; *Another instrument* adds more. Each has a **colour** of its own:
   its LED in the log and the now panel, its icon, its part of the chart. Every instrument in the
@@ -96,6 +98,7 @@ adding a file, list it in `FILES` in [sw.js](sw.js). To release: `git tag v1.0.0
 | [src/backup.js](src/backup.js) | Backups: export (share sheet) and import, the reminder, the backup file, persistent storage |
 | [src/home.js](src/home.js) | The now panel and the log |
 | [src/chart.js](src/chart.js) | The chart |
+| [src/types.js](src/types.js) | Practice time by type |
 | [src/editor.js](src/editor.js) | The practice dialog: new and edit |
 | [src/settings.js](src/settings.js) | The Settings dialog |
 | [src/entries.js](src/entries.js) | Starting, stopping and repeating practices; names of instruments and practices |

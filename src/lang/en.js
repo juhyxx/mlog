@@ -39,6 +39,9 @@ add('en', {
   'ch.lastMonths': 'Last {n} months',
   'ch.gone': 'Deleted instrument',
 
+  'ty.title': 'By type',
+  'ty.allTime': 'all years',
+
   'ed.new': 'New practice',
   'ed.edit': 'Edit practice',
   'ed.pickInst': 'What do you play?',

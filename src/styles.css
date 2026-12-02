@@ -251,10 +251,11 @@ main.home {
 }
 #now { grid-area: now; }
 #log { grid-area: log; }
-#stats { grid-area: stats; }
+#side { grid-area: stats; display: grid; gap: 22px; min-width: 0; align-content: start; }
 @media (min-width: 960px) {
   main.home { grid-template-columns: minmax(0, 1fr) minmax(360px, 460px); grid-template-areas: "now stats" "log stats"; grid-template-rows: auto 1fr; }
-  #stats { position: sticky; top: 16px; }
+  /* the chart and the types stay in view; taller than the window, they scroll on their own */
+  #side { position: sticky; top: 16px; max-height: calc(100dvh - 32px); overflow-y: auto; margin: -4px; padding: 4px; scrollbar-width: thin; }
 }
 
 .block { display: grid; gap: 10px; min-width: 0; align-content: start; }
@@ -425,6 +426,19 @@ main.home {
 .chart-x { grid-column: 2; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); min-height: 10px; }
 .chart-x span { grid-row: 1; justify-self: center; color: var(--faint); font-size: 8px; line-height: 1.2; text-transform: uppercase; white-space: nowrap; }
 .chart-x span.now { color: var(--text); }
+
+/* ------------------------------------------------------------- types */
+
+/* a row per type: its name, its bar (split by instrument, like the chart's columns) and its time */
+.ty-screen { padding: 12px 14px; }
+.ty-list { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px 10px; align-items: center; margin: 0; padding: 0; list-style: none; }
+.ty-row { display: contents; }
+.ty-name { color: var(--muted); font-size: 10px; text-transform: uppercase; white-space: nowrap; }
+.ty-bar { display: flex; height: 12px; }
+.ty-fill { display: flex; gap: 2px; height: 100%; }
+.ty-fill i { flex: 1 1 0; min-width: 0; background: var(--c); box-shadow: 0 0 5px color-mix(in srgb, var(--c) 40%, transparent); }
+.ty-fill i:last-child { border-radius: 0 3px 3px 0; }
+.ty-min { font-weight: inherit; color: var(--led); font-size: 10px; text-align: right; white-space: nowrap; text-shadow: 0 0 4px var(--led-glow); }
 
 /* ------------------------------------------------------------- dialogs */
 

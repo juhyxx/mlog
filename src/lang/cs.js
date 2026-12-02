@@ -39,6 +39,9 @@ add('cs', {
   'ch.lastMonths': 'Posledních {n} měsíců',
   'ch.gone': 'Smazaný nástroj',
 
+  'ty.title': 'Podle druhu',
+  'ty.allTime': 'všechny roky',
+
   'ed.new': 'Nové cvičení',
   'ed.edit': 'Upravit cvičení',
   'ed.pickInst': 'Na co hraješ?',
