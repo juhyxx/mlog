@@ -41,6 +41,10 @@ add('en', {
 
   'ty.title': 'By type',
   'ty.allTime': 'all years',
+  'ty.byTitle': 'by description',
+  'ty.titles': '{type} by description',
+  'ty.untitled': 'No description',
+  'ty.close': 'Close',
 
   'ed.new': 'New practice',
   'ed.edit': 'Edit practice',

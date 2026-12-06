@@ -27,7 +27,8 @@ screens and LEDs, here in the project's orange. The logo is a pixel fire salaman
   each column split by instrument. With two instruments or more a legend gives each one's time in
   the range. Hover or tap a column for its values; otherwise the readout shows the whole range.
 - **By type**: practice time for each type of practice, as horizontal bars (the longest first,
-  each split by instrument) over the chart's range: 30 days, 12 months or every year.
+  each split by instrument) over the chart's range: 30 days, 12 months or every year. Tap a type for
+  the same bars of its practices, one per description.
 - **Instruments**: 22 to pick from, each with a pixel icon (drawn in `src/instIcons.js`). The first
   New practice asks what you play; *Another instrument* adds more. Each has a **colour** of its own:
   its LED in the log and the now panel, its icon, its part of the chart. Every instrument in the

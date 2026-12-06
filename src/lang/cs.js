@@ -41,6 +41,10 @@ add('cs', {
 
   'ty.title': 'Podle druhu',
   'ty.allTime': 'všechny roky',
+  'ty.byTitle': 'podle popisu',
+  'ty.titles': '{type} podle popisu',
+  'ty.untitled': 'Bez popisu',
+  'ty.close': 'Zavřít',
 
   'ed.new': 'Nové cvičení',
   'ed.edit': 'Upravit cvičení',

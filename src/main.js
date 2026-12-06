@@ -6,7 +6,7 @@ import { state, subscribe, onPut, migrate, running } from './store.js';
 import { use, apply, t } from './i18n.js';
 import { mountHome, renderNow, renderLog, tick } from './home.js';
 import { mountChart, renderChart } from './chart.js';
-import { renderTypes } from './types.js';
+import { renderTypes, mountTypes } from './types.js';
 import { mountEditor, openNew } from './editor.js';
 import { mountSettings } from './settings.js';
 import { mountPlayer, cleanUrl } from './links.js';
@@ -53,6 +53,7 @@ function start() {
   applyLanguage();
   mountHome($('main'), render);
   mountChart($('#stats'));
+  mountTypes($('#types'), render);
   mountEditor($('#editor'));
   mountSettings($('#settings'), $('#settingsBtn'));
   mountPlayer();
