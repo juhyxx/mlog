@@ -7,7 +7,7 @@
 // lacks. firestore.rules refuses to replace a record by an older one: then another device was faster,
 // and the sync starts over.
 import { state, setCloud, allRecords, merge, KINDS, validId } from './store.js';
-import { firebaseConfig } from './firebase.js';
+import { firebaseConfig, googleClientId } from './firebase.js';
 import { t } from './i18n.js';
 import { toast } from './dom.js';
 
@@ -68,18 +68,54 @@ function onUser(u) {
   cloudSync();
 }
 
-// Called when Settings opens: browsers allow the sign-in window only right after a click, so the SDK
-// has to be there before it.
-export function prepareCloud() {
-  if (cloudSupported()) load().catch(() => {});
+// Signing in leaves for Google's page, which comes back here with an ID token in the URL's hash
+// (OpenID Connect's implicit flow). Not Firebase's signInWithPopup: in an app on the iPhone's Home
+// Screen the popup is cut off from the app, so its result never arrives. The address of the app has to be
+// among the OAuth client's authorized redirect URIs.
+const PENDING = 'mlog:signin'; // { state, nonce } of the sign-in under way
+const random = () => [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
+
+export function signIn() {
+  const pending = { state: random(), nonce: random() };
+  try {
+    localStorage.setItem(PENDING, JSON.stringify(pending));
+  } catch (e) {
+    toast(t('cloud.signInFailed', { e: reason(e) }));
+    return;
+  }
+  location.assign('https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({
+    client_id: googleClientId,
+    redirect_uri: new URL('./', location.href).href,
+    response_type: 'id_token',
+    scope: 'openid email',
+    prompt: 'select_account',
+    ...pending,
+  }));
 }
 
-export async function signIn() {
+// At start: finishes the sign-in if this is the way back from Google. Reads the hash right away; the
+// caller then clears it.
+export async function finishSignIn() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  if (!q.has('state') || !(q.has('id_token') || q.has('error'))) return;
   try {
+    let pending = null;
+    try {
+      pending = JSON.parse(localStorage.getItem(PENDING));
+      localStorage.removeItem(PENDING);
+    } catch { /* unreadable: refused below */ }
+    // only an answer to a sign-in started here
+    if (!pending || pending.state !== q.get('state')) throw { code: 'auth/invalid-state' };
+    if (q.has('error')) {
+      if (q.get('error') === 'access_denied') return; // cancelled
+      throw { code: q.get('error') };
+    }
+    const token = q.get('id_token');
+    const claims = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+    if (claims.nonce !== pending.nonce) throw { code: 'auth/invalid-nonce' };
     if (!sdk) await load();
-    await sdk.auth.signInWithPopup(sdk.authObj, new sdk.auth.GoogleAuthProvider());
+    await sdk.auth.signInWithCredential(sdk.authObj, sdk.auth.GoogleAuthProvider.credential(token)); // then onUser
   } catch (e) {
-    if (['auth/popup-closed-by-user', 'auth/cancelled-popup-request'].includes(e.code)) return;
     toast(t('cloud.signInFailed', { e: reason(e) }));
   }
 }

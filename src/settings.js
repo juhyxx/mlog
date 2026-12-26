@@ -8,7 +8,7 @@ import { VERSION } from './version.js';
 import {
   lastText, ago, backupLed, overdue, shares, storageNote, exportBackup, importBackup,
 } from './backup.js';
-import { cloudSupported, cloudError, prepareCloud, signIn, signOut, cloudSync } from './cloud.js';
+import { cloudSupported, cloudError, signIn, signOut, cloudSync } from './cloud.js';
 
 // Instruments are added in New practice; each gets its colour then. Removing one archives it: its
 // practices keep its name and colour.
@@ -92,7 +92,6 @@ export function mountSettings(dialog, opener) {
   };
   opener.addEventListener('click', () => {
     fill();
-    prepareCloud();
     dialog.showModal();
   });
   // the backup line follows the backups while the dialog is open

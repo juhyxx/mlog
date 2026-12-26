@@ -11,7 +11,7 @@ import { mountEditor, openNew } from './editor.js';
 import { mountSettings } from './settings.js';
 import { mountPlayer, cleanUrl } from './links.js';
 import { startBackup, remind, keepData, statusLed as ledStatus } from './backup.js';
-import { startCloud, scheduleCloud, cloudSync } from './cloud.js';
+import { startCloud, finishSignIn, scheduleCloud, cloudSync } from './cloud.js';
 import { $, toast } from './dom.js';
 
 function applyLanguage() {
@@ -76,6 +76,7 @@ function start() {
 
   render();
   statusLed();
+  finishSignIn(); // back from Google: takes the token from the hash
   if (location.hash) history.replaceState(null, '', location.pathname + location.search); // the first version's #/views
   document.documentElement.classList.remove('booting'); // shown once the text is in the right language
   takeSharedLink();

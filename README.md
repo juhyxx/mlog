@@ -48,8 +48,9 @@ every device. It syncs at start, shortly after each change, when the app comes t
 it, and every minute while it's open; for each record the newer version wins. Signing out keeps the
 log on the device. The Firebase project is set in [src/firebase.js](src/firebase.js) (`null` hides
 sync), and its database rules are [firestore.rules](firestore.rules), pasted into the console by hand.
-In the project: *Authentication* with the Google provider and the app's domain among the *Authorized
-domains*, and a *Firestore* database.
+In the project: *Authentication* with the Google provider, and a *Firestore* database. In the Google Cloud
+console (*APIs & Services → Credentials → Web client*): the app's address, `https://juhyxx.github.io/mlog/`,
+among the *Authorized redirect URIs* (and `http://localhost:8000/` for development).
 
 Settings → Backup keeps it safe:
 
