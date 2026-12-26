@@ -1,0 +1,28 @@
+// Paste into the Firebase console: Firestore Database → Rules → Publish.
+// Everyone signed in reads and writes only their own log. A record is only ever replaced by a newer
+// version (so two devices saving at once can't lose the newer one), and never removed: deleting one
+// saves it as deleted.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid}/records/{rec} {
+      function own() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+      function valid() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['kind', 'id', 'updatedAt', 'deleted', 'data', 'savedAt'])
+          && d.kind in ['instrument', 'entry', 'session', 'item']
+          && d.id is string && d.id.size() <= 64
+          && rec == d.kind + '.' + d.id
+          && d.updatedAt is number
+          && d.deleted is bool
+          && d.data is string && d.data.size() <= 65536
+          && d.savedAt == request.time;
+      }
+      allow read: if own();
+      allow create: if own() && valid();
+      allow update: if own() && valid() && request.resource.data.updatedAt > resource.data.updatedAt;
+    }
+  }
+}

@@ -1,6 +1,6 @@
 // App state in one object, kept in localStorage: the practice data, preferences and the backup
 // bookkeeping. The data is records, each with an id and the time it was last changed (updatedAt), so a
-// backup file can be merged in, newest change winning (backup.js).
+// backup file or the cloud's records can be merged in, newest change winning (backup.js, cloud.js).
 //
 //   instrument  { id, type, name, color, order, archived }   type: a key of INSTRUMENTS, name: the
 //               player's own, color: a key of COLORS
@@ -40,6 +40,7 @@ function load() {
     ...prefs,
     data,
     backup: { ...BACKUP, ...saved.backup, fileStatus: 'off', fileError: '' },
+    cloud: { status: 'off', email: '', at: 0, error: '' }, // cloud.js; not saved here
   };
 }
 
@@ -59,7 +60,7 @@ export const subscribe = fn => listeners.add(fn);
 const emit = patch => listeners.forEach(fn => fn(patch));
 
 let afterPut = () => {};
-export const onPut = fn => (afterPut = fn); // main.js: schedule a write of the backup file
+export const onPut = fn => (afterPut = fn); // main.js: schedule a write of the backup file and a cloud sync
 
 export function set(patch) {
   Object.assign(state, patch);
@@ -71,6 +72,11 @@ export function setBackup(patch, { quiet = false } = {}) {
   Object.assign(state.backup, patch);
   save();
   if (!quiet) emit({ backup: true });
+}
+
+export function setCloud(patch) {
+  Object.assign(state.cloud, patch);
+  emit({ cloud: true });
 }
 
 // Saves a record. updatedAt always moves forward, even past a clock that's behind the last change.
@@ -87,13 +93,14 @@ export function put(kind, rec, { quiet = false } = {}) {
 
 export const remove = (kind, id) => put(kind, { id, deleted: true });
 
-// Records from a backup file: a record replaces ours only when it's newer.
-export function merge(records) {
+// Records from a backup file or the cloud: a record replaces ours only when it's newer.
+// ties: of two versions changed in the same millisecond, take theirs (the cloud's, so all devices agree).
+export function merge(records, { ties = false } = {}) {
   let changed = 0;
   for (const r of records || []) {
     if (!KINDS.includes(r?.kind) || !validId(r.id) || !Number.isFinite(r.updatedAt)) continue;
     const local = state.data[r.kind][r.id];
-    if (local && local.updatedAt >= r.updatedAt) continue;
+    if (local && (local.updatedAt > r.updatedAt || (local.updatedAt === r.updatedAt && !ties))) continue;
     const rec = r.deleted ? { id: r.id, deleted: true } : { ...(r.data && typeof r.data === 'object' ? r.data : {}), id: r.id };
     delete rec.updatedAt;
     rec.updatedAt = r.updatedAt;
@@ -110,7 +117,7 @@ export function merge(records) {
   return changed;
 }
 
-// Every record, for a backup file.
+// Every record, for a backup file or the cloud.
 export function allRecords() {
   const out = [];
   for (const kind of KINDS) {

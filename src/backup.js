@@ -83,20 +83,31 @@ export async function storageNote() {
 
 const fileOn = () => ['ok', 'busy'].includes(state.backup.fileStatus);
 
-// Nothing else keeps the data (no backup file) and a change has waited a week.
+const cloudOn = () => ['ok', 'busy'].includes(state.cloud.status);
+
+// Nothing else keeps the data (no backup file, no cloud) and a change has waited a week.
 export function overdue() {
-  if (fileOn()) return false;
+  if (fileOn() || cloudOn()) return false;
   const since = unsavedSince();
   return Boolean(since) && Date.now() - since > REMIND_AFTER;
 }
 
-// the LED on the Settings button: green while the backup file is kept, yellow when a backup is due or
+// the LED in Settings' Backup: green while the backup file is kept, yellow when a backup is due or
 // the file needs permission, red when it can't be used
 export function backupLed() {
   const f = state.backup.fileStatus;
   if (fileOn()) return 'ok';
   if (f === 'error') return 'error';
   return f === 'paused' || overdue() ? 'warn' : 'off';
+}
+
+// The LED on the Settings button: the backup's and the cloud's, whichever is worse.
+export function statusLed() {
+  const c = state.cloud.status;
+  const b = backupLed();
+  if (c === 'error' || b === 'error') return 'error';
+  if (['paused', 'offline'].includes(c) || b === 'warn') return 'warn';
+  return cloudOn() ? 'ok' : b;
 }
 
 export const shares = () => matchMedia('(pointer: coarse)').matches && Boolean(navigator.canShare);

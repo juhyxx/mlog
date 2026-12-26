@@ -42,6 +42,15 @@ screens and LEDs, here in the project's orange. The logo is a pixel fire salaman
 ## Storage
 
 Everything is kept in the browser (localStorage), so the app works offline and needs no server.
+
+**Sync** (Settings, optional): sign in with Google and the log is kept in Firestore too, the same on
+every device. It syncs at start, shortly after each change, when the app comes to the front or leaves
+it, and every minute while it's open; for each record the newer version wins. Signing out keeps the
+log on the device. The Firebase project is set in [src/firebase.js](src/firebase.js) (`null` hides
+sync), and its database rules are [firestore.rules](firestore.rules), pasted into the console by hand.
+In the project: *Authentication* with the Google provider and the app's domain among the *Authorized
+domains*, and a *Firestore* database.
+
 Settings → Backup keeps it safe:
 
 - **Export** saves a JSON file with everything. On phones it opens the share sheet, so *Save to
@@ -68,10 +77,6 @@ bring it back. The first version's records (`session`: a day on one instrument, 
 item) are still kept and backed up. Each session with minutes becomes an entry `e-<session id>`, so
 every device makes the same one, and once made (or deleted) it isn't made again.
 
-The app no longer syncs with a server: [api/](api/), [compose.yaml](compose.yaml),
-[Dockerfile](Dockerfile) and [.github/workflows/api.yml](.github/workflows/api.yml) are left over
-from that and unused.
-
 ## Run locally
 
 The app alone, with any static server (modules and the service worker need `http://`):
@@ -97,6 +102,7 @@ adding a file, list it in `FILES` in [sw.js](sw.js). To release: `git tag v1.0.0
 | --- | --- |
 | [src/store.js](src/store.js) | State, localStorage, records, queries, turning the first version's sessions into entries |
 | [src/backup.js](src/backup.js) | Backups: export (share sheet) and import, the reminder, the backup file, persistent storage |
+| [src/cloud.js](src/cloud.js), [src/firebase.js](src/firebase.js) | Cloud sync: Google sign-in and Firestore; the Firebase project's config |
 | [src/home.js](src/home.js) | The now panel and the log |
 | [src/chart.js](src/chart.js) | The chart |
 | [src/types.js](src/types.js) | Practice time by type |

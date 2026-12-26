@@ -27,7 +27,6 @@ jobs:
         with:
           fetch-depth: 0
 
-      # The API (api/) is deployed to the PHP host by api.yml, not here.
       - name: Collect site files
         run: |
           mkdir -p _site/fonts

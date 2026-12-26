@@ -1,4 +1,4 @@
-// Settings dialog: language, instruments (name, colour, remove) and backup. Changes apply at once.
+// Settings dialog: language, instruments (name, colour, remove), cloud sync and backup. Changes apply at once.
 import { state, set, put, subscribe, instruments, colorOf } from './store.js';
 import { LANGS, t, detect } from './i18n.js';
 import { esc, icon, toast } from './dom.js';
@@ -9,6 +9,7 @@ import {
   lastText, ago, backupLed, overdue, shares, storageNote, exportBackup, importBackup,
   fileSupported, linkFile, resumeFile, unlinkFile,
 } from './backup.js';
+import { cloudSupported, cloudError, prepareCloud, signIn, signOut, cloudSync } from './cloud.js';
 
 // Instruments are added in New practice; each gets its colour then. Removing one archives it: its
 // practices keep its name and colour.
@@ -32,9 +33,31 @@ function body() {
       <label class="module"><span class="module-label">${esc(t('set.language'))}</span>
         <select data-key="lang">${langs.map(([v, l]) => `<option value="${esc(v)}"${state.lang === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
       <fieldset class="module group"><legend class="module-label">${esc(t('set.instruments'))}</legend><div class="sync-box inst-box">${instSection()}</div></fieldset>
+      ${cloudSupported() ? `<fieldset class="module group"><legend class="module-label">${esc(t('cloud.title'))}</legend><div class="sync-box cloud-box">${cloudSection()}</div></fieldset>` : ''}
       <fieldset class="module group"><legend class="module-label">${esc(t('backup.title'))}</legend><div class="sync-box backup-box">${backupSection()}</div></fieldset>
       <p class="module-label dim">MLOG ${esc(VERSION)}</p>
     </form>`;
+}
+
+// signing in with Google, and how the sync is doing
+function cloudSection() {
+  const c = state.cloud;
+  if (c.status === 'off' || c.status === 'paused') {
+    return `
+      <p class="hint">${esc(c.status === 'paused' ? t('cloud.paused') : t('cloud.hint'))}</p>
+      <div class="module-row wrap"><button type="button" class="btn${c.status === 'paused' ? ' lit' : ''}" data-act="cloud-in">${esc(t('cloud.signIn'))}</button></div>`;
+  }
+  const status = {
+    ok: t('cloud.synced', { time: ago(c.at) }),
+    offline: t('cloud.offline'),
+    error: t('cloud.error', { e: cloudError() }),
+  }[c.status] || t('cloud.busy');
+  return `
+    <p class="sync-line"><i class="sync-led" data-status="${esc(c.status)}"></i><span><b>${esc(c.email)}</b> · ${esc(status)}</span></p>
+    <div class="module-row wrap">
+      <button type="button" class="btn" data-act="cloud-sync">${esc(t('cloud.sync'))}</button>
+      <button type="button" class="btn" data-act="cloud-out">${esc(t('cloud.signOut'))}</button>
+    </div>`;
 }
 
 const FILE_LED = { ok: 'ok', busy: 'busy', paused: 'warn', error: 'error', off: 'busy' };
@@ -101,11 +124,13 @@ export function mountSettings(dialog, opener) {
   };
   opener.addEventListener('click', () => {
     fill();
+    prepareCloud();
     dialog.showModal();
   });
   // the backup line follows the backups while the dialog is open
   subscribe(patch => {
     if (!dialog.open) return;
+    if (patch.cloud && cloudSupported()) dialog.querySelector('.cloud-box').innerHTML = cloudSection();
     if (patch.backup || patch.data) fillBackup();
     if (patch.data) fillInstruments();
   });
@@ -121,6 +146,15 @@ export function mountSettings(dialog, opener) {
         toast(t('set.instRemoved', { name: instName(inst) }), t('undo'), () => put('instrument', { ...state.data.instrument[inst.id], archived: false }));
         break;
       }
+      case 'cloud-in':
+        signIn();
+        break;
+      case 'cloud-out':
+        signOut();
+        break;
+      case 'cloud-sync':
+        cloudSync();
+        break;
       case 'export':
         exportBackup();
         break;

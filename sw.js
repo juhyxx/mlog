@@ -18,6 +18,8 @@ const FILES = [
   'src/version.js',
   'src/store.js',
   'src/backup.js',
+  'src/cloud.js',
+  'src/firebase.js',
   'src/dates.js',
   'src/dom.js',
   'src/presets.js',
