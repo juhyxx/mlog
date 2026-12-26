@@ -481,7 +481,6 @@ fieldset.group > legend + * { clear: left; }
 .sync-line { display: flex; align-items: center; gap: 10px; text-transform: uppercase; }
 .sync-line .sync-led { width: 8px; height: 8px; flex: none; }
 .sync-line b { color: var(--text); font-weight: normal; overflow-wrap: anywhere; }
-.module.sub { gap: 8px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.06); }
 .form-error { color: var(--danger); text-transform: uppercase; }
 .inst-row { display: flex; align-items: center; gap: 8px; }
 .inst-row .tag { color: var(--c); }

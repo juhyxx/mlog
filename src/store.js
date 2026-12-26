@@ -23,9 +23,8 @@ const PREFS = {
   type: 'other', // likewise the last type of practice
   chartBy: 'day', // the chart's bars: 'day' | 'month' | 'year'
 };
-// backups (backup.js): when the last one was made, the day of the last reminder, the backup file's name
-// and when it was last written
-const BACKUP = { last: 0, nagged: '', file: '', fileAt: 0 };
+// backups (backup.js): when the last one was made and the day of the last reminder
+const BACKUP = { last: 0, nagged: '' };
 
 function load() {
   let saved = {};
@@ -39,7 +38,7 @@ function load() {
   return {
     ...prefs,
     data,
-    backup: { ...BACKUP, ...saved.backup, fileStatus: 'off', fileError: '' },
+    backup: { ...BACKUP, ...saved.backup },
     cloud: { status: 'off', email: '', at: 0, error: '' }, // cloud.js; not saved here
   };
 }
@@ -60,7 +59,7 @@ export const subscribe = fn => listeners.add(fn);
 const emit = patch => listeners.forEach(fn => fn(patch));
 
 let afterPut = () => {};
-export const onPut = fn => (afterPut = fn); // main.js: schedule a write of the backup file and a cloud sync
+export const onPut = fn => (afterPut = fn); // main.js: schedule a cloud sync
 
 export function set(patch) {
   Object.assign(state, patch);

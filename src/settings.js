@@ -7,7 +7,6 @@ import { instName } from './entries.js';
 import { VERSION } from './version.js';
 import {
   lastText, ago, backupLed, overdue, shares, storageNote, exportBackup, importBackup,
-  fileSupported, linkFile, resumeFile, unlinkFile,
 } from './backup.js';
 import { cloudSupported, cloudError, prepareCloud, signIn, signOut, cloudSync } from './cloud.js';
 
@@ -60,36 +59,6 @@ function cloudSection() {
     </div>`;
 }
 
-const FILE_LED = { ok: 'ok', busy: 'busy', paused: 'warn', error: 'error', off: 'busy' };
-
-// the backup file Mlog saves to after each change (desktop Chrome and Edge only)
-function fileSection() {
-  const b = state.backup;
-  if (!b.file) {
-    return `
-      <div class="module sub"><span class="module-label">${esc(t('backup.file'))}</span>
-        <p class="hint">${esc(t('backup.fileHint'))}</p>
-        <div class="module-row wrap">
-          <button type="button" class="btn" data-act="file-new">${esc(t('backup.fileNew'))}</button>
-          <button type="button" class="btn" data-act="file-open">${esc(t('backup.fileOpen'))}</button>
-        </div></div>`;
-  }
-  const errKey = 'backup.err.' + b.fileError;
-  const status = {
-    ok: b.fileAt ? t('backup.fileSaved', { time: ago(b.fileAt) }) : t('backup.fileBusy'),
-    paused: t('backup.filePaused'),
-    error: t('backup.fileError', { e: t(errKey) === errKey ? b.fileError : t(errKey) }),
-  }[b.fileStatus] || t('backup.fileBusy');
-  return `
-    <div class="module sub"><span class="module-label">${esc(t('backup.file'))}</span>
-      <p class="sync-line"><i class="sync-led" data-status="${FILE_LED[b.fileStatus] || 'off'}"></i><span><b>${esc(b.file)}</b> · ${esc(status)}</span></p>
-      <div class="module-row wrap">
-        ${b.fileStatus === 'paused' ? `<button type="button" class="btn lit" data-act="file-allow">${esc(t('backup.fileAllow'))}</button>` : ''}
-        ${b.fileStatus === 'error' ? `<button type="button" class="btn" data-act="file-new">${esc(t('backup.fileNew'))}</button><button type="button" class="btn" data-act="file-open">${esc(t('backup.fileOpen'))}</button>` : ''}
-        <button type="button" class="btn" data-act="file-stop">${esc(t('backup.fileStop'))}</button>
-      </div></div>`;
-}
-
 function backupSection() {
   return `
     <p class="sync-line"><i class="sync-led" data-status="${backupLed()}"></i><span>${esc(lastText())}</span></p>
@@ -98,8 +67,7 @@ function backupSection() {
     <div class="module-row wrap">
       <button type="button" class="btn${overdue() ? ' lit' : ''}" data-act="export">${esc(t('backup.export'))}</button>
       <label class="btn">${esc(t('backup.import'))}<input type="file" accept="application/json,.json,text/plain" data-act="import" hidden></label>
-    </div>
-    ${fileSupported() ? fileSection() : ''}`;
+    </div>`;
 }
 
 // whether the browser keeps the data, which it answers asynchronously
@@ -157,16 +125,6 @@ export function mountSettings(dialog, opener) {
         break;
       case 'export':
         exportBackup();
-        break;
-      case 'file-new':
-      case 'file-open':
-        linkFile(b.dataset.act === 'file-open');
-        break;
-      case 'file-allow':
-        resumeFile();
-        break;
-      case 'file-stop':
-        unlinkFile();
         break;
     }
   });

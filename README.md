@@ -58,13 +58,7 @@ Settings → Backup keeps it safe:
 - **Import** merges a backup with what's here: for each instrument and practice the
   newer version wins, nothing newer is overwritten. So a file also carries the log from one device
   to another, in either direction.
-- **Backup file** (desktop Chrome and Edge): pick a file once and Mlog saves everything to it a
-  moment after each change. Keep it in iCloud Drive or Dropbox and it goes to the cloud. Each write
-  first reads the file and merges in what's newer there, so other computers can use the same file
-  (*Existing file*), and a file that isn't an Mlog backup is never overwritten. After the browser
-  restarts it may ask for one click to allow the file again. Safari, Firefox and phones don't offer
-  this (no File System Access API).
-- **Reminder**: when changes have waited a week with nothing keeping them (no backup file), a
+- **Reminder**: when changes have waited a week with nothing keeping them (no cloud sync), a
   toast offers *Back up*, once a day, and the LED on the Settings button turns yellow.
 - **Keeping the data**: the app asks the browser to keep its storage (`navigator.storage.persist()`)
   and Settings says whether it will. On iPhone, Safari deletes a site's data after 7 days without a
@@ -101,7 +95,7 @@ adding a file, list it in `FILES` in [sw.js](sw.js). To release: `git tag v1.0.0
 | File | Purpose |
 | --- | --- |
 | [src/store.js](src/store.js) | State, localStorage, records, queries, turning the first version's sessions into entries |
-| [src/backup.js](src/backup.js) | Backups: export (share sheet) and import, the reminder, the backup file, persistent storage |
+| [src/backup.js](src/backup.js) | Backups: export (share sheet) and import, the reminder, persistent storage |
 | [src/cloud.js](src/cloud.js), [src/firebase.js](src/firebase.js) | Cloud sync: Google sign-in and Firestore; the Firebase project's config |
 | [src/home.js](src/home.js) | The now panel and the log |
 | [src/chart.js](src/chart.js) | The chart |
@@ -113,7 +107,7 @@ adding a file, list it in `FILES` in [sw.js](sw.js). To release: `git tag v1.0.0
 | [src/presets.js](src/presets.js) | The instruments, their colours and the types of practice to pick from |
 | [src/dates.js](src/dates.js), [src/dom.js](src/dom.js) | Days as `YYYY-MM-DD`; markup helpers, icons, toast |
 | [src/i18n.js](src/i18n.js), `src/lang/` | Translations, as in scalear |
-| [src/main.js](src/main.js) | Shell: rendering, the timer clock, the backup file's triggers, shared links, service worker, install |
+| [src/main.js](src/main.js) | Shell: rendering, the timer clock, the sync's triggers, shared links, service worker, install |
 | [sw.js](sw.js) | Service worker: offline cache, one per deploy |
 | [tools/icons.py](tools/icons.py) | Draws the icons and the header's salamander from one pixel grid (Python, no dependencies) |
 | `fonts/` | Silkscreen and scalear's Czech pixel font (both SIL OFL, see `fonts/OFL.txt`) |

@@ -1,4 +1,4 @@
-// App shell: language, rendering the one page (now, log, chart, types), the timer clock, backups, links shared to the app, the
+// App shell: language, rendering the one page (now, log, chart, types), the timer clock, backups, sync, links shared to the app, the
 // service worker and the install prompt.
 import './lang/en.js';
 import './lang/cs.js';
@@ -10,7 +10,7 @@ import { renderTypes, mountTypes } from './types.js';
 import { mountEditor, openNew } from './editor.js';
 import { mountSettings } from './settings.js';
 import { mountPlayer, cleanUrl } from './links.js';
-import { startBackup, scheduleFile, fileSync, remind, keepData, statusLed as ledStatus } from './backup.js';
+import { startBackup, remind, keepData, statusLed as ledStatus } from './backup.js';
 import { startCloud, scheduleCloud, cloudSync } from './cloud.js';
 import { $, toast } from './dom.js';
 
@@ -61,16 +61,14 @@ function start() {
 
   subscribe(patch => {
     if ('lang' in patch) applyLanguage();
-    if (patch.data) scheduleFile();
     statusLed();
     if ((patch.backup || patch.cloud) && Object.keys(patch).length === 1) return; // only a status changed
     render();
   });
 
-  // The backup file: shortly after each change, when the app comes back to the front, and every few
-  // minutes while it's open (to pick up what other computers wrote to it).
+  // The cloud: shortly after each change, when the app comes to the front or leaves it, and every
+  // minute while it's open (to pick up what other devices changed).
   onPut(() => {
-    scheduleFile();
     scheduleCloud();
     keepData();
   });
@@ -85,15 +83,15 @@ function start() {
   setInterval(() => running() && tick(), 1000);
 
   startCloud();
-  startBackup().then(() => setTimeout(remind, 1500));
+  startBackup();
+  setTimeout(remind, 1500);
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') {
       render(); // the day may have changed meanwhile
-      fileSync().then(remind);
-    } else fileSync();
+      remind();
+    }
     cloudSync(); // what other devices did meanwhile; when leaving, what's new here
   });
-  setInterval(() => document.visibilityState === 'visible' && fileSync(), 5 * 60 * 1000);
   setInterval(() => document.visibilityState === 'visible' && cloudSync(), 60 * 1000);
 
   setupInstall();
